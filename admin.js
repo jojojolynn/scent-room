@@ -123,7 +123,9 @@ const pick = (p, l, a) => field(p, l, "pick", a),
   path = (r) => "items." + r.key + ".";
 const status = (j) => j?.status || "未生成";
 const jobLabel=j=>j?.status==="失败" && j.error?.includes("ModelNotOpen")?"模型未开通":status(j);
-const label12=r=>r.code+" / 经历 "+r.event;
+const scentNames=JSON.parse(py.runPython('json.dumps({r[1]:r[2] for r in rows(1)})'));
+const scentLabel=r=>r.code+" "+(scentNames[r.code]||"");
+const label12=r=>scentLabel(r)+" / 经历 "+r.event;
 const base12=r=>get(r).base||r.code;
 const rel12=t=>["核心冲突","缺少细节","相容"].find(h=>t.clues.some(c=>c.yes&&c.key&&c.visible&&c.rel===h))||"证据不足";
 function sync12(){
@@ -139,7 +141,7 @@ function observedRelations(){
  return '<div class=row>实际记录'+["相容","缺少细节","核心冲突","证据不足"].map(h=>'<span class=badge>'+h+'　'+items.filter(t=>t.lockedRelation===h).length+' 段</span>').join('')+'</div>';
 }
 function gallery12(r,t){
- return '<details><summary>实验员核对基准图　'+esc(r.code)+'</summary><img style="width:100%" data-photo="base/'+r.code+'"></details>';
+ return '<details><summary>实验员核对基准图　'+esc(scentLabel(r))+'</summary><img style="width:100%" data-photo="base/'+r.code+'"></details>';
 }
 function initial() {
   let items = {};
@@ -223,7 +225,7 @@ function setup() {
     box(
       (cfg.practice ? "【演练】" : "") + "九气味联合实验",
         quote("今天先请您闻九种气味，想到什么经历就讲什么。休息后，我们会请您再闻这些气味，讲讲您那时想起的事。有时您还会看到一张图，讲完后请给图打分。最后请您比较两对图片。您随时可以休息或结束。") +
-        "<p>样品顺序　"+(plan.trials.filter(x=>x.event==="01").map((x) => x.code).join("　→　"))+"</p>" +
+        "<p>样品顺序　"+(plan.trials.filter(x=>x.event==="01").map(x=>'<span style="display:inline-block">'+esc(scentLabel(x))+'</span>').join(" → "))+"</p>" +
         ruleSetup()+main("start", "开始闻香访谈"),
     )
   );
@@ -582,7 +584,7 @@ function single() {
             area(p+"why","评分理由")+"</div>"
         : "");
   return box(
-    "回忆测试 " + (availableTests().indexOf(r)+1) + " / "+availableTests().length+"　" + r.code,
+    "回忆测试 " + (availableTests().indexOf(r)+1) + " / "+availableTests().length+"　" + scentLabel(r),
     content +
       "<div class=end>" +
       main("next", "保存并继续") +
@@ -1023,7 +1025,7 @@ async function action(name, i, value) {
       );
       requireOk(
         x.condition!=="个性化" || !s.allow || !v.prompt || ready(v, x) || v.fallback?.trim(),
-        x.code + " 请填写未出图原因",
+        scentLabel(x) + " 请填写未出图原因",
       );
     }
     if (!confirm("锁定全部版本？此后不能重新制图。")) return false;
