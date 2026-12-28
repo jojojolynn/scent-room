@@ -3,11 +3,11 @@ const elm=id=>document.getElementById(id)
 async function rotateRoom(){
  if(labRoom)labRoom.close()
  elm('feedback').textContent='';elm('linkstatus').textContent='等待平板扫码'
- labRoom=await createLabRoom()
+ elm('joinlink').hidden=false;labRoom=await createLabRoom()
 }
 const launched=rotateRoom()
-elm('renew').onclick=rotateRoom
-elm('stopRoom').onclick=()=>{labRoom.close();elm('qr').getContext('2d').clearRect(0,0,248,248);elm('joinlink').removeAttribute('href')}
+elm('renew').onclick=()=>{if(!labRoom.connected||confirm('当前平板将断开，需重新扫码。继续吗？'))rotateRoom()}
+elm('stopRoom').onclick=()=>{if(!confirm('断开后需重新生成二维码并扫码连接。继续吗？'))return;elm('joinlink').hidden=true;labRoom.close();elm('qr').getContext('2d').clearRect(0,0,248,248);elm('joinlink').removeAttribute('href')}
 async function confirmFrame(title){
  if(!labRoom.connected){elm('feedback').textContent='请先让平板扫码连接';return}
  const n=await labRoom.show(title)
@@ -16,7 +16,7 @@ async function confirmFrame(title){
  elm('feedback').textContent='未收到显示确认，请检查网络'
 }
 elm('previewTest').onclick=()=>confirmFrame('屏幕已连接')
-elm('sniff').onclick=()=>confirmFrame('请闻一闻')
+
 const script9=u=>new Promise((ok,no)=>{let el=document.createElement('script');el.src=u;el.onload=ok;el.onerror=no;document.head.append(el)})
 const sync9=read=>new Promise((ok,no)=>fs9.syncfs(read,e=>e?no(e):ok()))
 function bytes9(expr){let b=py.runPython(expr);try{return b.toJs().slice()}finally{b.destroy()}}
@@ -73,6 +73,6 @@ elm('file').onchange=async e=>{
  if(name==='allocate9')fs9.writeFile('allocate9.py',content);else py.runPython(content.replace('store=Path("records")','store=Path("'+mode+'")'))
  }
  watch9.observe(elm('app'),{childList:true,subtree:true})
- await script9('admin.js');elm('boot').hidden=true
+ await script9('admin.js?v=3');elm('boot').hidden=true
  }catch(err){tell('加载失败。'+String(err).slice(-240));console.error(err);e.target.value=''}
 }

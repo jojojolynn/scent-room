@@ -297,7 +297,7 @@ function interview() {
     (r.event==="01"?quote("您能闻到气味吗？"):"")+
     quote(r.event==="02"?"这个味道还让您想起另一次不同的经历吗？":"闻到这个味道，您想起了什么？") +
     row(
-      r.event==="02"?btn("noSecond","没有第二段经历"):btn("odor", "提示闻香"),
+      r.event==="02"?btn("noSecond","没有第二段经历"):btn("odor", "在平板上显示「请闻一闻」"),
       pick(p + "smell", "可闻性　", ["能", "不确定", "不能"]),
       btn("free", "开始自由讲述"),
       btn("freeEnd", "结束讲述"),
